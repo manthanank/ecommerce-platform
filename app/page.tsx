@@ -15,7 +15,6 @@ import {
   Plus,
   ShoppingBag,
   Sparkles,
-  Award,
   Globe2,
   Cpu,
 } from "lucide-react";

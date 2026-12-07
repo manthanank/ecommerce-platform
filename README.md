@@ -2,6 +2,8 @@
 
 Apex Store is a full-featured e-commerce storefront built with Next.js 15, TypeScript, Tailwind CSS, Stripe checkout integration, and an administrative inventory control center.
 
+**Live Demo:** [https://ecommerce-platform-app-nzk9.netlify.app](https://ecommerce-platform-app-nzk9.netlify.app)
+
 ## Overview & Architecture
 
 - **Storefront & Catalog**: Relational catalog with multi-axis faceted filtering by category, price ranges, in-stock availability, and keyword search.
@@ -18,7 +20,7 @@ Apex Store is a full-featured e-commerce storefront built with Next.js 15, TypeS
 - **Styling**: Tailwind CSS, PostCSS, Lucide Icons
 - **State Management**: React Context, LocalStorage Sync
 - **Payments**: Stripe API
-- **Deployment**: Vercel
+- **Deployment**: Netlify (`@netlify/plugin-nextjs`)
 
 ## API Endpoints
 
@@ -34,7 +36,7 @@ Apex Store is a full-featured e-commerce storefront built with Next.js 15, TypeS
 
 1. Navigate to the project directory:
    ```bash
-   cd c:\Users\manth\projects\ecommerce-platform
+   cd ecommerce-platform
    ```
 
 2. Install dependencies:

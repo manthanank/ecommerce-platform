@@ -10,7 +10,6 @@ import {
   addStoredProduct,
 } from "@/lib/store";
 import {
-  BarChart,
   Bar,
   XAxis,
   YAxis,
@@ -28,10 +27,7 @@ import {
   TrendingUp,
   AlertTriangle,
   Plus,
-  RefreshCw,
-  Edit2,
   Check,
-  ChevronDown,
   Layers,
 } from "lucide-react";
 
@@ -439,7 +435,7 @@ export default function AdminPage() {
                     <td className="py-3 text-right">
                       <select
                         value={ord.status}
-                        onChange={(e) => handleStatusChange(ord.id, e.target.value as any)}
+                        onChange={(e) => handleStatusChange(ord.id, e.target.value as Order["status"])}
                         className="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-indigo-500 font-semibold"
                       >
                         <option value="Confirmed">Confirmed</option>

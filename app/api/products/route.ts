@@ -146,7 +146,7 @@ export async function POST(request: Request) {
       message: "Product catalog updated",
       product: newProduct,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to create product" }, { status: 500 });
   }
 }
@@ -184,7 +184,7 @@ export async function PUT(request: Request) {
       message: "Product inventory updated",
       product: updated,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to update product" }, { status: 500 });
   }
 }

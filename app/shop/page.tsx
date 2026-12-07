@@ -67,7 +67,7 @@ export default function ShopPage() {
       if (sortBy === "rating") return b.rating - a.rating;
       return (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0);
     });
-  }, [searchQuery, selectedCategory, maxPrice, sortBy, inStockOnly]);
+  }, [productsList, searchQuery, selectedCategory, maxPrice, sortBy, inStockOnly]);
 
   const handleAdd = (product: Product) => {
     addToCart(product, 1);
@@ -222,7 +222,7 @@ export default function ShopPage() {
                 <span className="text-xs text-slate-400">Sort:</span>
                 <select
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as any)}
+                  onChange={(e) => setSortBy(e.target.value as "featured" | "price-asc" | "price-desc" | "rating")}
                   className="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"
                 >
                   <option value="featured">Featured First</option>

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { PRODUCTS, Product } from "@/lib/data";
+import { PRODUCTS } from "@/lib/data";
 import { useCart } from "@/lib/cart-context";
 import {
   Star,
@@ -12,8 +12,6 @@ import {
   ShieldCheck,
   RotateCcw,
   ShoppingBag,
-  ArrowLeft,
-  Share2,
   ChevronRight,
 } from "lucide-react";
 

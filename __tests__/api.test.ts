@@ -25,7 +25,9 @@ describe("Ecommerce Platform API Routes", () => {
 
     const data = await res.json();
     expect(data.success).toBe(true);
-    const allAudio = data.products.every((p: any) => p.category.toLowerCase() === "audio");
+    const allAudio = (data.products as Array<{ category: string }>).every(
+      (p) => p.category.toLowerCase() === "audio"
+    );
     expect(allAudio).toBe(true);
   });
 

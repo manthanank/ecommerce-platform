@@ -158,7 +158,7 @@ export async function POST(request: Request) {
       message: "Order placed and assigned to fulfillment queue",
       order: newOrder,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to process order" }, { status: 500 });
   }
 }
@@ -189,7 +189,7 @@ export async function PUT(request: Request) {
       success: true,
       message: "Order status updated",
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to update order" }, { status: 500 });
   }
 }

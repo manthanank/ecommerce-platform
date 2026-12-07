@@ -92,7 +92,7 @@ export default function Footer() {
             <li>Next.js 15 App Router</li>
             <li>Prisma 6 + PostgreSQL</li>
             <li>Stripe Checkout (PCI-DSS Level 1)</li>
-            <li>Vercel Analytics & Speed</li>
+            <li>Netlify Edge & Serverless</li>
           </ul>
         </div>
       </div>

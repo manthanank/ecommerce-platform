@@ -14,7 +14,6 @@ import {
   Package,
   Settings,
   Compass,
-  User,
   LogOut,
   LogIn,
   Shield,

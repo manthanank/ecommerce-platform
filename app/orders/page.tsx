@@ -1,19 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
 import { MOCK_ORDERS, Order } from "@/lib/data";
 import { getStoredOrders } from "@/lib/store";
 import {
-  Package,
   Truck,
   CheckCircle2,
-  Clock,
   Search,
   ExternalLink,
   Printer,
-  ChevronRight,
-  ShieldCheck,
 } from "lucide-react";
 
 export default function OrdersPage() {

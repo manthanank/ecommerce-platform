@@ -12,11 +12,10 @@ import {
   CheckCircle2,
   Truck,
   Printer,
-  ShoppingBag,
 } from "lucide-react";
 
 export default function CheckoutPage() {
-  const { cart, subtotal, discount, shipping, total, couponCode, clearCart } = useCart();
+  const { cart, subtotal, discount, shipping, total, clearCart } = useCart();
 
   const [formData, setFormData] = useState({
     firstName: "Alex",

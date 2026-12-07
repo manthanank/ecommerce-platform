@@ -1,18 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { PRODUCTS, MOCK_ORDERS } from "@/lib/data";
 import { getStoredOrders, getStoredProducts } from "@/lib/store";
 import {
-  Settings,
-  DollarSign,
   Key,
   Database,
   Download,
-  ShieldCheck,
   Check,
   Globe,
-  RefreshCw,
 } from "lucide-react";
 
 export default function SettingsPage() {
