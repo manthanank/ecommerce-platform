@@ -35,61 +35,91 @@ export default function CheckoutPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsProcessing(true);
 
-    setTimeout(() => {
-      const generatedOrderId = `ORD-${Math.floor(10000 + Math.random() * 90000)}-US`;
-      const generatedTracking = `APX-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+    const itemsToRecord =
+      cart.length > 0
+        ? cart.map((c) => ({
+            productId: c.product.id,
+            name: c.product.name,
+            price: c.product.price,
+            quantity: c.quantity,
+            image: c.product.images[0],
+            color: c.color,
+            size: c.size,
+          }))
+        : [
+            {
+              productId: "prod-1",
+              name: "Aura Pro Wireless Spatial Headphones",
+              price: 349,
+              quantity: 1,
+              image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80",
+              color: "Matte Slate",
+            },
+          ];
 
-      const itemsToRecord =
-        cart.length > 0
-          ? cart.map((c) => ({
-              productId: c.product.id,
-              name: c.product.name,
-              price: c.product.price,
-              quantity: c.quantity,
-              image: c.product.images[0],
-              color: c.color,
-              size: c.size,
-            }))
-          : [
-              {
-                productId: "prod-1",
-                name: "Aura Pro Wireless Spatial Headphones",
-                price: 349,
-                quantity: 1,
-                image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80",
-                color: "Matte Slate",
-              },
-            ];
+    const calculatedTotal = total > 0 ? total : 349;
+    const calculatedSubtotal = subtotal > 0 ? subtotal : 349;
+    const customerName = `${formData.firstName} ${formData.lastName}`.trim();
+    const shippingAddress = `${formData.address}, ${formData.city}, ${formData.state} ${formData.postalCode}, ${formData.country}`;
 
-      const calculatedTotal = total > 0 ? total : 349;
-      const calculatedSubtotal = subtotal > 0 ? subtotal : 349;
+    let generatedOrderId = `ORD-${Math.floor(10000 + Math.random() * 90000)}-US`;
+    let generatedTracking = `APX-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
 
-      const newOrder: Order = {
-        id: `ord-${Date.now()}`,
-        orderNumber: generatedOrderId,
-        date: new Date().toISOString().split("T")[0],
-        customerName: `${formData.firstName} ${formData.lastName}`.trim(),
-        customerEmail: formData.email,
-        shippingAddress: `${formData.address}, ${formData.city}, ${formData.state} ${formData.postalCode}, ${formData.country}`,
-        status: "Confirmed",
-        trackingNumber: generatedTracking,
-        carrier: "DHL Express Priority",
-        subtotal: calculatedSubtotal,
-        discount: discount || 0,
-        shipping: shipping || 0,
-        total: calculatedTotal,
-        items: itemsToRecord,
-      };
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: itemsToRecord,
+          customer: {
+            name: customerName,
+            email: formData.email,
+            address: shippingAddress,
+            country: formData.country,
+          },
+          discountAmount: discount || 0,
+          total: calculatedTotal,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.checkoutUrl) {
+          clearCart();
+          window.location.assign(data.checkoutUrl);
+          return;
+        }
+        if (data.orderId) generatedOrderId = data.orderId;
+        if (data.trackingNumber) generatedTracking = data.trackingNumber;
+      }
+    } catch {
+      // Fallback to local receipt
+    }
 
-      saveNewOrder(newOrder);
-      setCompletedOrder(newOrder);
-      clearCart();
-      setIsProcessing(false);
-    }, 1200);
+    const newOrder: Order = {
+      id: `ord-${Date.now()}`,
+      orderNumber: generatedOrderId,
+      date: new Date().toISOString().split("T")[0],
+      customerName,
+      customerEmail: formData.email,
+      shippingAddress,
+      status: "Confirmed",
+      trackingNumber: generatedTracking,
+      carrier: "DHL Express Priority",
+      subtotal: calculatedSubtotal,
+      discount: discount || 0,
+      shipping: shipping || 0,
+      total: calculatedTotal,
+      items: itemsToRecord,
+    };
+
+    saveNewOrder(newOrder);
+    setCompletedOrder(newOrder);
+    clearCart();
+    setIsProcessing(false);
   };
 
   if (completedOrder) {

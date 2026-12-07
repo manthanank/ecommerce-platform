@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { GET as getProducts, POST as postProduct } from "../app/api/products/route";
 import { GET as getOrders, POST as postOrder } from "../app/api/orders/route";
+import { POST as postCheckout } from "../app/api/checkout/route";
+import { POST as postStripeWebhook } from "../app/api/webhooks/stripe/route";
 
 describe("Ecommerce Platform API Routes", () => {
   it("GET /api/products returns catalog with products", async () => {
@@ -68,5 +70,36 @@ describe("Ecommerce Platform API Routes", () => {
     const data = await res.json();
     expect(data.success).toBe(true);
     expect(data.order).toHaveProperty("orderNumber");
+  });
+
+  it("POST /api/checkout processes simulated checkout when Stripe key is unset", async () => {
+    const req = new Request("http://localhost:3000/api/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: [{ name: "Apex Studio Headphones", price: 499, quantity: 1 }],
+        customer: { name: "Alex", email: "alex@example.com", country: "US" },
+        total: 499,
+      }),
+    });
+
+    const res = await postCheckout(req);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.success).toBe(true);
+    expect(data).toHaveProperty("orderId");
+  });
+
+  it("POST /api/webhooks/stripe handles simulated webhook payloads", async () => {
+    const req = new Request("http://localhost:3000/api/webhooks/stripe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "checkout.session.completed" }),
+    });
+
+    const res = await postStripeWebhook(req);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.received).toBe(true);
   });
 });
