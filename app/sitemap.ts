@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://ecommerce-platform-tau-ten.vercel.app";
+  const baseUrl = "https://ecommerce-platform-app-nzk9.netlify.app";
   return [
     {
       url: baseUrl,

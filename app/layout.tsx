@@ -15,7 +15,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ecommerce-platform-roan-pi.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ecommerce-platform-app-nzk9.netlify.app"),
   title: "APEX Store | Precision Engineering & High-End Peripherals",
   description:
     "Industrial-grade audio, CNC mechanical keyboards, titanium timepieces, and weatherproof technical apparel with instant secure checkout.",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     title: "APEX Store | Precision Peripherals",
     description: "Industrial-grade hardware with instant 256-bit encrypted checkout and live order tracking.",
     type: "website",
-    url: "https://ecommerce-platform-roan-pi.vercel.app",
+    url: "https://ecommerce-platform-app-nzk9.netlify.app",
     siteName: "APEX Store",
   },
   twitter: {
@@ -50,7 +50,7 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "OnlineStore",
     name: "APEX Store",
-    url: "https://ecommerce-platform-roan-pi.vercel.app",
+    url: "https://ecommerce-platform-app-nzk9.netlify.app",
     description: "Precision engineered audio, CNC keyboards, and minimalist daily essentials.",
     currenciesAccepted: "USD, EUR, GBP, JPY",
     paymentAccepted: "Credit Card, Stripe",

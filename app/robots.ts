@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/admin", "/api/"],
     },
-    sitemap: "https://ecommerce-platform-tau-ten.vercel.app/sitemap.xml",
+    sitemap: "https://ecommerce-platform-app-nzk9.netlify.app/sitemap.xml",
   };
 }
 
