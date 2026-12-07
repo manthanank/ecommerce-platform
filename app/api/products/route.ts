@@ -105,6 +105,42 @@ export async function POST(request: Request) {
 
     serverProducts = [newProduct, ...serverProducts];
 
+    if (isDatabaseConfigured()) {
+      try {
+        const categorySlug = String(newProduct.category)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/(^-|-$)/g, "") || "general";
+        const categoryRecord = await prisma.category.upsert({
+          where: { slug: categorySlug },
+          update: {},
+          create: {
+            name: newProduct.category,
+            slug: categorySlug,
+          },
+        });
+        await prisma.product.create({
+          data: {
+            id: newProduct.id,
+            name: newProduct.name,
+            slug: `${newProduct.slug}-${Date.now()}`,
+            description: newProduct.description,
+            price: newProduct.price,
+            compareAtPrice: newProduct.compareAtPrice ?? null,
+            inventory: newProduct.inventory,
+            rating: newProduct.rating,
+            reviewsCount: newProduct.reviewsCount,
+            images: newProduct.images,
+            tags: newProduct.features,
+            isFeatured: Boolean(newProduct.isFeatured),
+            categoryId: categoryRecord.id,
+          },
+        });
+      } catch (dbErr) {
+        console.warn("[Products API] Database create error, stored in memory:", (dbErr as Error).message);
+      }
+    }
+
     return NextResponse.json({
       success: true,
       message: "Product catalog updated",
@@ -126,6 +162,23 @@ export async function PUT(request: Request) {
       p.id === updated.id ? { ...p, ...updated } : p
     );
 
+    if (isDatabaseConfigured()) {
+      try {
+        await prisma.product.update({
+          where: { id: updated.id },
+          data: {
+            ...(updated.name !== undefined ? { name: updated.name } : {}),
+            ...(updated.description !== undefined ? { description: updated.description } : {}),
+            ...(updated.price !== undefined ? { price: Number(updated.price) } : {}),
+            ...(updated.inventory !== undefined ? { inventory: Number(updated.inventory) } : {}),
+            ...(updated.isFeatured !== undefined ? { isFeatured: Boolean(updated.isFeatured) } : {}),
+          },
+        });
+      } catch (dbErr) {
+        console.warn("[Products API] Database update error:", (dbErr as Error).message);
+      }
+    }
+
     return NextResponse.json({
       success: true,
       message: "Product inventory updated",
@@ -145,6 +198,16 @@ export async function DELETE(request: Request) {
   }
 
   serverProducts = serverProducts.filter((p) => p.id !== id);
+
+  if (isDatabaseConfigured()) {
+    try {
+      await prisma.product.delete({
+        where: { id },
+      });
+    } catch (dbErr) {
+      console.warn("[Products API] Database delete error:", (dbErr as Error).message);
+    }
+  }
 
   return NextResponse.json({
     success: true,

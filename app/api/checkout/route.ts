@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 
 export async function POST(request: Request) {
   try {
@@ -14,6 +15,27 @@ export async function POST(request: Request) {
     ).toUpperCase()}`;
 
     const trackingNumber = `APX-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+
+    if (isDatabaseConfigured()) {
+      try {
+        await prisma.order.create({
+          data: {
+            orderNumber: orderId,
+            customerName: customer?.name || "Verified Customer",
+            customerEmail: customer?.email || "customer@apexindustrial.com",
+            shippingAddress: customer?.address || "100 Market St, San Francisco, CA 94105",
+            totalAmount: Number(total) || 0,
+            discountAmount: Number(discountAmount) || 0,
+            shippingFee: 0,
+            status: "CONFIRMED",
+            paymentStatus: "PAID",
+            stripeSessionId: trackingNumber,
+          },
+        });
+      } catch (dbErr) {
+        console.warn("[Checkout API] Database order record skipped:", (dbErr as Error).message);
+      }
+    }
 
     return NextResponse.json({
       success: true,
