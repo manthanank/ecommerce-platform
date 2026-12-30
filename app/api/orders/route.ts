@@ -90,19 +90,20 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    if (!body.items || body.items.length === 0) {
+    if (!Array.isArray(body.items) || body.items.length === 0) {
       return NextResponse.json({ error: "Order items are required" }, { status: 400 });
     }
 
+    const token = crypto.randomUUID().replace(/-/g, "").slice(0, 9).toUpperCase();
     const newOrder: Order = {
-      id: body.id || `ord-${Date.now()}`,
-      orderNumber: body.orderNumber || `ORD-${Math.floor(10000 + Math.random() * 90000)}-APX`,
+      id: body.id || `ord-${crypto.randomUUID().slice(0, 8)}`,
+      orderNumber: body.orderNumber || `ORD-${token.slice(0, 5)}-APX`,
       date: new Date().toISOString().split("T")[0],
       customerName: body.customerName || "Verified Customer",
       customerEmail: body.customerEmail || "customer@apexindustrial.com",
       shippingAddress: body.shippingAddress || "100 Market St, Suite 400, San Francisco, CA 94105",
       status: "Confirmed",
-      trackingNumber: `APX-TRK-${Math.floor(100000000 + Math.random() * 900000000)}`,
+      trackingNumber: `APX-TRK-${token}`,
       carrier: "FedEx International Priority",
       subtotal: Number(body.subtotal) || 0,
       discount: Number(body.discount) || 0,

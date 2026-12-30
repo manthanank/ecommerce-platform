@@ -19,9 +19,12 @@ export default function OrdersPage() {
 
   useEffect(() => {
     fetch("/api/orders")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((data) => {
-        if (data.orders && Array.isArray(data.orders)) {
+        if (data.orders && Array.isArray(data.orders) && data.orders.length > 0) {
           setOrders(data.orders);
           setSelectedOrder(data.orders[0]);
         } else {
@@ -283,9 +286,9 @@ export default function OrdersPage() {
               </div>
 
               <a
-                href={`https://www.google.com/search?q=${selectedOrder.trackingNumber}`}
+                href={`https://www.google.com/search?q=${encodeURIComponent(selectedOrder.trackingNumber)}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition"
               >
                 <span>Live Carrier GPS</span>

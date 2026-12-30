@@ -65,8 +65,9 @@ export default function CheckoutPage() {
     const customerName = `${formData.firstName} ${formData.lastName}`.trim();
     const shippingAddress = `${formData.address}, ${formData.city}, ${formData.state} ${formData.postalCode}, ${formData.country}`;
 
-    let generatedOrderId = `ORD-${Math.floor(10000 + Math.random() * 90000)}-US`;
-    let generatedTracking = `APX-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+    const randomCode = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+    let generatedOrderId = `ORD-${randomCode.slice(0, 5)}-US`;
+    let generatedTracking = `APX-${randomCode}`;
 
     try {
       const res = await fetch("/api/checkout", {
@@ -86,7 +87,10 @@ export default function CheckoutPage() {
       });
       if (res.ok) {
         const data = await res.json();
-        if (data.checkoutUrl) {
+        if (
+          typeof data.checkoutUrl === "string" &&
+          (data.checkoutUrl.startsWith("https://") || data.checkoutUrl.startsWith("/"))
+        ) {
           clearCart();
           window.location.assign(data.checkoutUrl);
           return;

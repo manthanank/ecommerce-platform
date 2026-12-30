@@ -55,25 +55,44 @@ export default function AdminPage() {
   const lowStockProducts = productsList.filter((p) => p.inventory < 20);
 
   const handleUpdateStock = (id: string) => {
-    const updated = updateStoredProductStock(id, newStockVal);
+    const safeStock = Math.max(0, Math.floor(Number(newStockVal) || 0));
+    const updated = updateStoredProductStock(id, safeStock);
     setProductsList(updated);
     setStockEditId(null);
+    fetch("/api/products", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, inventory: safeStock }),
+    }).catch(() => {});
   };
 
   const handleStatusChange = (orderId: string, nextStatus: Order["status"]) => {
     const updated = updateStoredOrderStatus(orderId, nextStatus);
     setOrdersList(updated);
+    fetch("/api/orders", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId, status: nextStatus }),
+    }).catch(() => {});
   };
 
   const handleCreateProduct = (e: React.FormEvent) => {
     e.preventDefault();
+    const safePrice = Number(newProd.price);
+    const safeInventory = Math.max(0, Math.floor(Number(newProd.inventory) || 0));
+    if (!newProd.name.trim() || !Number.isFinite(safePrice) || safePrice <= 0) return;
+
     const created: Product = {
-      id: `prod-${Date.now()}`,
-      name: newProd.name,
-      slug: newProd.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      id: `prod-${crypto.randomUUID().slice(0, 8)}`,
+      name: newProd.name.trim(),
+      slug: newProd.name
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, ""),
       category: newProd.category,
-      price: Number(newProd.price),
-      inventory: Number(newProd.inventory),
+      price: safePrice,
+      inventory: safeInventory,
       rating: 5.0,
       reviewsCount: 1,
       description: newProd.description || "Precision engineered hardware peripheral.",
@@ -89,6 +108,11 @@ export default function AdminPage() {
     setProductsList(updated);
     setShowAddModal(false);
     setNewProd({ name: "", category: "audio", price: 199, inventory: 50, description: "" });
+    fetch("/api/products", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(created),
+    }).catch(() => {});
   };
 
   return (

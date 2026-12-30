@@ -26,8 +26,15 @@ export default function ShopPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    const paramCategory = new URLSearchParams(window.location.search).get("category");
+    if (paramCategory && CATEGORIES.some((c) => c.slug === paramCategory)) {
+      setSelectedCategory(paramCategory);
+    }
     fetch("/api/products")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((data) => {
         if (data.products && Array.isArray(data.products)) {
           setProductsList(data.products);

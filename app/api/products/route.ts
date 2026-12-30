@@ -83,16 +83,31 @@ export async function POST(request: Request) {
       );
     }
 
+    const priceNum = Number(body.price);
+    const inventoryNum = body.inventory !== undefined ? Number(body.inventory) : 25;
+    if (!Number.isFinite(priceNum) || priceNum <= 0 || !Number.isFinite(inventoryNum) || inventoryNum < 0) {
+      return NextResponse.json(
+        { error: "Product price must be > 0 and inventory must be >= 0" },
+        { status: 400 }
+      );
+    }
+
     const newProduct: Product = {
-      id: body.id || `prod-${Date.now()}`,
-      name: body.name,
-      slug: body.slug || body.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      id: body.id || `prod-${crypto.randomUUID().slice(0, 8)}`,
+      name: String(body.name).trim(),
+      slug:
+        body.slug ||
+        String(body.name)
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/(^-|-$)/g, ""),
       category: body.category,
-      price: Number(body.price),
+      price: priceNum,
       compareAtPrice: body.compareAtPrice ? Number(body.compareAtPrice) : undefined,
       rating: body.rating || 4.8,
       reviewsCount: body.reviewsCount || 1,
-      inventory: body.inventory !== undefined ? Number(body.inventory) : 25,
+      inventory: Math.floor(inventoryNum),
       description: body.description || "",
       features: body.features || ["Aerospace engineered precision"],
       specs: body.specs || { Warranty: "2-Year Manufacturer" },

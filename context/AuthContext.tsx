@@ -48,20 +48,34 @@ const AuthContext = createContext<AuthContextType>({
   switchRole: () => {},
 });
 
+function safeReadSession(): UserSession | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const saved = window.localStorage.getItem("apex_auth_session");
+    return saved ? (JSON.parse(saved) as UserSession) : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeWriteSession(session: UserSession | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (session) {
+      window.localStorage.setItem("apex_auth_session", JSON.stringify(session));
+    } else {
+      window.localStorage.removeItem("apex_auth_session");
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserSession | null>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("apex_auth_session");
-    if (saved) {
-      try {
-        setUser(JSON.parse(saved));
-      } catch {
-        setUser(DEMO_CUSTOMER);
-      }
-    } else {
-      setUser(DEMO_CUSTOMER);
-    }
+    setUser(safeReadSession() ?? DEMO_CUSTOMER);
   }, []);
 
   const login = (email: string, name?: string, role: "Customer" | "Store Admin" = "Customer") => {
@@ -75,18 +89,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ordersCount: 1,
     };
     setUser(newUser);
-    localStorage.setItem("apex_auth_session", JSON.stringify(newUser));
+    safeWriteSession(newUser);
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem("apex_auth_session");
+    safeWriteSession(null);
   };
 
   const switchRole = () => {
     setUser((prev) => {
       const next = prev?.role === "Store Admin" ? DEMO_CUSTOMER : DEMO_ADMIN;
-      localStorage.setItem("apex_auth_session", JSON.stringify(next));
+      safeWriteSession(next);
       return next;
     });
   };

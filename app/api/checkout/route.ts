@@ -13,15 +13,26 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { items, customer, discountAmount, total } = body;
 
-    if (!items || !items.length) {
+    if (!Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: "Cart is empty" }, { status: 400 });
     }
 
-    const orderId = `ORD-${Math.floor(10000 + Math.random() * 90000)}-${(
-      customer?.country || "US"
-    ).toUpperCase()}`;
+    for (const item of items as CheckoutItemInput[]) {
+      const qty = Number(item.quantity ?? 1);
+      const unitPrice = Number(item.price ?? 100);
+      if (!Number.isFinite(qty) || qty <= 0 || !Number.isFinite(unitPrice) || unitPrice <= 0) {
+        return NextResponse.json({ error: "Invalid item quantity or price" }, { status: 400 });
+      }
+    }
 
-    const trackingNumber = `APX-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+    const token = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+    const countryCode = String(customer?.country || "US")
+      .replace(/[^A-Za-z]/g, "")
+      .slice(0, 3)
+      .toUpperCase() || "US";
+    const orderId = `ORD-${token.slice(0, 5)}-${countryCode}`;
+
+    const trackingNumber = `APX-${token}`;
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
     let stripeSessionId: string | null = null;

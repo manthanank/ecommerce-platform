@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { PRODUCTS } from "@/lib/data";
 import { useCart } from "@/lib/cart-context";
 import {
@@ -20,7 +20,11 @@ export default function ProductDetailPage() {
   const slug = params?.slug as string;
   const { addToCart } = useCart();
 
-  const product = PRODUCTS.find((p) => p.slug === slug) || PRODUCTS[0];
+  const foundProduct = PRODUCTS.find((p) => p.slug === slug);
+  if (!foundProduct) {
+    notFound();
+  }
+  const product = foundProduct;
   const [selectedImage, setSelectedImage] = useState<number>(0);
   const [selectedColor, setSelectedColor] = useState<string>(product.colors[0]?.name || "Default");
   const [selectedSize, setSelectedSize] = useState<string>(product.sizes ? product.sizes[0] : "");
